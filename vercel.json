@@ -1,6 +1,6 @@
 {
   "functions": {
-    "server.js": { "runtime": "@vercel/node" }
+    "server.js": { "runtime": "@vercel/node@3" }
   },
   "routes": [
     { "src": "/api/config", "methods": ["GET"], "dest": "/server.js" },
