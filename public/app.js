@@ -229,7 +229,18 @@ async function run() {
     ).onfinish = r;
   });
 
-  // Staggered organic sky slots: 6 left, 6 right (avoiding center letter & bottom water)
+  // Polaroid di sekitar surat 1. Di layar lebar: kanan-kiri. Di ponsel: atas-bawah
+  // agar tidak menutupi teks surat yang ada di tengah layar.
+  const mob = window.innerWidth < 768;
+  const polWidth = mob ? "clamp(56px, 11vw, 96px)" : "clamp(100px,14vw,160px)";
+  const mobSlots = [
+    { a: "top", b: 4, c: "left:6%" }, { a: "top", b: 4, c: "right:6%" },
+    { a: "top", b: 17, c: "left:11%" }, { a: "top", b: 17, c: "right:11%" },
+    { a: "top", b: 30, c: "left:16%" }, { a: "top", b: 30, c: "right:16%" },
+    { a: "bottom", b: 6, c: "left:8%" }, { a: "bottom", b: 6, c: "right:8%" },
+    { a: "bottom", b: 19, c: "left:13%" }, { a: "bottom", b: 19, c: "right:13%" },
+    { a: "bottom", b: 32, c: "left:18%" }, { a: "bottom", b: 18, c: "right:18%" },
+  ];
   const leftSlots = [
     { x: 2, y: 5 },
     { x: 16, y: 9 },
@@ -247,17 +258,17 @@ async function run() {
     { x: 4, y: 62 },
   ];
   const polaroids = C.photos.map((p, i) => {
-    const right = i > 5;
-    const slot = right ? rightSlots[i - 6] : leftSlots[i];
     const deg = +(Math.random() * 20 - 10).toFixed(1);
-    const n = el(
-      pol(
-        p,
-        i,
-        `position:fixed;${right ? "right" : "left"}:${slot.x}%;top:${slot.y}%;opacity:0;transform:scale(.4) rotate(${deg}deg);z-index:2;width:clamp(100px,14vw,160px)`,
-      ),
-      document.body,
-    );
+    let css;
+    if (mob) {
+      const s = mobSlots[i];
+      css = `position:fixed;${s.c};${s.a}:${s.b}%;opacity:0;transform:scale(.4) rotate(${deg}deg);z-index:2;width:${polWidth}`;
+    } else {
+      const right = i > 5;
+      const slot = right ? rightSlots[i - 6] : leftSlots[i];
+      css = `position:fixed;${right ? "right" : "left"}:${slot.x}%;top:${slot.y}%;opacity:0;transform:scale(.4) rotate(${deg}deg);z-index:2;width:${polWidth}`;
+    }
+    const n = el(pol(p, i, css), document.body);
     n.animate(
       [
         { opacity: 0, transform: `scale(.35) rotate(${deg * 1.4}deg)` },
