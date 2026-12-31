@@ -7,6 +7,6 @@
     { "source": "/api/config", "destination": "/server.js", "methods": ["GET"] },
     { "source": "/api/upload", "destination": "/server.js", "methods": ["POST"] },
     { "source": "/uploads/(.*)", "destination": "/server.js" },
-    { "source": "/(.*)", "destination": "public/$1" }
+    { "source": "/", "destination": "/index.html" }
   ]
 }
