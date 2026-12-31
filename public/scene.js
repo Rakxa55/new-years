@@ -9,7 +9,7 @@ const small = innerWidth < 700,
 
 const R = new T.WebGLRenderer({ antialias: true });
 R.toneMapping = T.ACESFilmicToneMapping;
-R.toneMappingExposure = 1.08;
+R.toneMappingExposure = 0.95;
 R.setPixelRatio(Math.min(devicePixelRatio, 2));
 document.body.prepend(R.domElement);
 
@@ -481,6 +481,7 @@ export function say(str) {
   const lines = String(str).split("\n");
   const isSingle = lines.length === 1;
   const is2027 = str === "2027";
+  const isCountdown = isSingle && /^\d{1,2}$/.test(str);
   const cw = 920;
   const maxContentH = isSingle ? 260 : 580;
 
@@ -489,7 +490,7 @@ export function say(str) {
   c.height = 760;
   const g = c.getContext("2d");
 
-  let fontSize = isSingle ? 215 : 185;
+  let fontSize = isCountdown ? 150 : (isSingle ? 215 : 185);
   const maxLineW = cw - 70;
   while (fontSize > 38) {
     g.font = `700 ${fontSize}px Georgia, serif`;
@@ -519,8 +520,8 @@ export function say(str) {
     for (let ci = 0; ci < line.length; ci++) {
       const chStr = line[ci];
       const w = g.measureText(chStr).width;
-      const colCode = ((li * 2 + ci) % 3) + 1; // 1=gold, 2=white, 3=ruby
-      g.fillStyle = colCode === 1 ? "#f6d88e" : colCode === 2 ? "#ffffff" : "#d0455a";
+      const colCode = isCountdown ? 1 : ((li * 2 + ci) % 3) + 1; // 1=gold, 2=white, 3=ruby
+      g.fillStyle = isCountdown ? "#c9a25a" : (colCode === 1 ? "#f6d88e" : colCode === 2 ? "#ffffff" : "#d0455a");
       g.textAlign = "left";
       g.fillText(chStr, cx, y);
       cx += w;
@@ -538,9 +539,9 @@ export function say(str) {
   }
   if (!q.length) return;
 
-  const worldW = Math.min(isSingle ? 13 : 15.2, 12 * cam.aspect);
+  const worldW = Math.min(isCountdown ? 8 : (isSingle ? 13 : 15.2), 12 * cam.aspect);
   const scale = worldW / cw;
-  const yOffset = is2027 ? -2.1 : isSingle ? 0.35 : 0.7;
+  const yOffset = is2027 ? -2.1 : isCountdown ? 0 : (isSingle ? 0.35 : 0.7);
 
   const colAttr = tGeo.attributes.color;
   for (let i = 0; i < N; i++) {
