@@ -1,14 +1,12 @@
-const http = require("http"),
-  fs = require("fs"),
+const fs = require("fs"),
   path = require("path");
-const KEY = process.env.ADMIN_KEY || "ganti-aku",
-  PORT = process.env.PORT || 3000;
-const ROOT = __dirname,
-  CFG = path.join(ROOT, "data/config.json"),
-  UP = path.join(ROOT, "data/uploads");
+
+const KEY = process.env.ADMIN_KEY || "ganti-aku";
+const ROOT = __dirname;
+const CFG = path.join(ROOT, "data/config.json");
+const UP = path.join(ROOT, "data/uploads");
 fs.mkdirSync(UP, { recursive: true });
-const read = () => JSON.parse(fs.readFileSync(CFG));
-const save = (c) => fs.writeFileSync(CFG, JSON.stringify(c, null, 2));
+
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
@@ -20,6 +18,7 @@ const TYPES = {
   ".png": "image/png",
   ".webp": "image/webp",
 };
+
 // lagu bawaan sederhana (music box) kalau belum ada unggahan
 function tune(f) {
   const R = 22050,
@@ -52,8 +51,13 @@ function tune(f) {
   }
   fs.writeFileSync(f, b);
 }
+
 if (!fs.existsSync(path.join(UP, "default.wav")))
   tune(path.join(UP, "default.wav"));
+
+const read = () => JSON.parse(fs.readFileSync(CFG));
+const save = (c) => fs.writeFileSync(CFG, JSON.stringify(c, null, 2));
+
 function send(req, res, file) {
   fs.stat(file, (e, s) => {
     if (e || !s.isFile()) return res.writeHead(404).end();
@@ -82,6 +86,7 @@ function send(req, res, file) {
     fs.createReadStream(file, { start: a, end: z }).pipe(res);
   });
 }
+
 function body(req, max, cb, res) {
   const c = [];
   let n = 0;
@@ -94,85 +99,84 @@ function body(req, max, cb, res) {
   });
   req.on("end", () => n <= max && cb(Buffer.concat(c)));
 }
-http
-  .createServer((req, res) => {
-    const u = new URL(req.url, "http://x"),
-      p = u.pathname;
-    if (p === "/api/config" && req.method === "GET") {
-      res.writeHead(200, { "Content-Type": TYPES[".json"] });
-      return res.end(JSON.stringify(read()));
-    }
-    if (req.method === "POST") {
-      if (req.headers["x-admin-key"] !== KEY)
-        return res.writeHead(401).end("kunci salah");
-      if (p === "/api/config")
-        return body(
-          req,
-          1e5,
-          (b) => {
-            try {
-              const n = JSON.parse(b),
-                c = read();
-              for (const k of [
-                "heroTitle",
-                "letter1",
-                "letter2",
-                "sender",
-                "recipient",
-              ])
-                if (typeof n[k] === "string") c[k] = n[k];
-              if (n.defaultVolume >= 0 && n.defaultVolume <= 1)
-                c.defaultVolume = +n.defaultVolume;
-              save(c);
-              res.end("ok");
-            } catch {
-              res.writeHead(400).end("json rusak");
-            }
-          },
-          res,
-        );
-      if (p === "/api/upload") {
-        const i = u.searchParams.get("i"),
-          song = i === null,
-          ext = path.extname(u.searchParams.get("name") || "").toLowerCase();
-        if (
-          !(
-            song ? [".mp3", ".ogg", ".wav"] : [".jpg", ".png", ".webp"]
-          ).includes(ext) ||
-          (!song && !(i >= 0 && i < 12))
-        )
-          return res.writeHead(400).end("tipe tidak didukung");
-        return body(
-          req,
-          song ? 15e6 : 5e6,
-          (b) => {
-            const name =
-              (song ? "song" : "photo" + +i) + "-" + Date.now() + ext;
-            fs.writeFileSync(path.join(UP, name), b);
-            const c = read();
-            if (song) c.defaultSongUrl = "/uploads/" + name;
-            else c.photos[+i].url = "/uploads/" + name;
+
+module.exports = (req, res) => {
+  const u = new URL(req.url, "http://x"),
+    p = u.pathname;
+  if (p === "/api/config" && req.method === "GET") {
+    res.writeHead(200, { "Content-Type": TYPES[".json"] });
+    return res.end(JSON.stringify(read()));
+  }
+  if (req.method === "POST") {
+    if (req.headers["x-admin-key"] !== KEY)
+      return res.writeHead(401).end("kunci salah");
+    if (p === "/api/config")
+      return body(
+        req,
+        1e5,
+        (b) => {
+          try {
+            const n = JSON.parse(b),
+              c = read();
+            for (const k of [
+              "heroTitle",
+              "letter1",
+              "letter2",
+              "sender",
+              "recipient",
+            ])
+              if (typeof n[k] === "string") c[k] = n[k];
+            if (n.defaultVolume >= 0 && n.defaultVolume <= 1)
+              c.defaultVolume = +n.defaultVolume;
             save(c);
             res.end("ok");
-          },
-          res,
-        );
-      }
+          } catch {
+            res.writeHead(400).end("json rusak");
+          }
+        },
+        res,
+      );
+    if (p === "/api/upload") {
+      const i = u.searchParams.get("i"),
+        song = i === null,
+        ext = path.extname(u.searchParams.get("name") || "").toLowerCase();
+      if (
+        !(
+          song ? [".mp3", ".ogg", ".wav"] : [".jpg", ".png", ".webp"]
+        ).includes(ext) ||
+        (!song && !(i >= 0 && i < 12))
+      )
+        return res.writeHead(400).end("tipe tidak didukung");
+      return body(
+        req,
+        song ? 15e6 : 5e6,
+        (b) => {
+          const name =
+            (song ? "song" : "photo" + +i) + "-" + Date.now() + ext;
+          fs.writeFileSync(path.join(UP, name), b);
+          const c = read();
+          if (song) c.defaultSongUrl = "/uploads/" + name;
+          else c.photos[+i].url = "/uploads/" + name;
+          save(c);
+          res.end("ok");
+        },
+        res,
+      );
     }
-    if (p.startsWith("/uploads/"))
-      return send(req, res, path.join(UP, path.basename(p)));
-    send(
-      req,
-      res,
-      path.join(
-        ROOT,
-        "public",
-        p === "/"
-          ? "index.html"
-          : p === "/admin"
-            ? "admin.html"
-            : path.basename(p),
-      ),
-    );
-  })
-  .listen(PORT, () => console.log(`http://localhost:${PORT}`));
+  }
+  if (p.startsWith("/uploads/"))
+    return send(req, res, path.join(UP, path.basename(p)));
+  send(
+    req,
+    res,
+    path.join(
+      ROOT,
+      "public",
+      p === "/"
+        ? "index.html"
+        : p === "/admin"
+          ? "admin.html"
+          : path.basename(p),
+    ),
+  );
+};
