@@ -5,7 +5,7 @@ const KEY = process.env.ADMIN_KEY || "ganti-aku";
 const ROOT = __dirname;
 const CFG = path.join(ROOT, "data/config.json");
 const UP = path.join(ROOT, "data/uploads");
-fs.mkdirSync(UP, { recursive: true });
+try { fs.mkdirSync(UP, { recursive: true }); } catch {}
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -52,8 +52,7 @@ function tune(f) {
   fs.writeFileSync(f, b);
 }
 
-if (!fs.existsSync(path.join(UP, "default.wav")))
-  tune(path.join(UP, "default.wav"));
+try { if (!fs.existsSync(path.join(UP, "default.wav"))) tune(path.join(UP, "default.wav")); } catch {}
 
 const read = () => JSON.parse(fs.readFileSync(CFG));
 const save = (c) => fs.writeFileSync(CFG, JSON.stringify(c, null, 2));

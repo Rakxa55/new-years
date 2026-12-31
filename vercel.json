@@ -1,12 +1,8 @@
 {
   "builds": [
-    { "src": "server.js", "use": "@vercel/node" },
-    { "src": "public/[[path]]", "use": "@vercel/static" }
+    { "src": "server.js", "use": "@vercel/node" }
   ],
   "routes": [
-    { "source": "/api/config", "destination": "/server.js", "methods": ["GET"] },
-    { "source": "/api/upload", "destination": "/server.js", "methods": ["POST"] },
-    { "source": "/uploads/(.*)", "destination": "/server.js" },
-    { "source": "/", "destination": "/index.html" }
+    { "source": "/(.*)", "destination": "/server.js" }
   ]
 }
