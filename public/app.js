@@ -233,16 +233,16 @@ async function run() {
   const leftSlots = [
     { x: 2, y: 5 },
     { x: 16, y: 9 },
-    { x: 3, y: 31 },
-    { x: 18, y: 36 },
+    { x: 3, y: 22 },
+    { x: 18, y: 26 },
     { x: 4, y: 57 },
     { x: 17, y: 61 },
   ];
   const rightSlots = [
     { x: 16, y: 5 },
     { x: 2, y: 11 },
-    { x: 17, y: 31 },
-    { x: 3, y: 37 },
+    { x: 17, y: 22 },
+    { x: 3, y: 26 },
     { x: 16, y: 57 },
     { x: 4, y: 62 },
   ];
@@ -254,7 +254,7 @@ async function run() {
       pol(
         p,
         i,
-        `position:fixed;${right ? "right" : "left"}:${slot.x}%;top:${slot.y}%;opacity:0;transform:scale(.4) rotate(${deg}deg);z-index:2`,
+        `position:fixed;${right ? "right" : "left"}:${slot.x}%;top:${slot.y}%;opacity:0;transform:scale(.4) rotate(${deg}deg);z-index:2;width:clamp(100px,14vw,160px)`,
       ),
       document.body,
     );
