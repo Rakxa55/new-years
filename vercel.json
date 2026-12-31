@@ -1,0 +1,11 @@
+{
+  "builds": {
+    "api": "server.js",
+    "function": "public/[[path]]"
+  },
+  "routes": [
+    { "source": "/api/config", "target": "/api", "methods": ["GET"] },
+    { "source": "/api/upload", "target": "/api", "methods": ["POST"] },
+    { "source": "/(.*)", "destination": "public/$1" }
+  ]
+}
