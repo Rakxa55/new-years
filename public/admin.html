@@ -1,0 +1,86 @@
+<!doctype html><meta charset="utf-8" /><meta
+  name="viewport"
+  content="width=device-width,initial-scale=1"
+/><title>Admin</title>
+<style>
+  body {
+    font: 15px system-ui;
+    max-width: 520px;
+    margin: 24px auto;
+    padding: 0 16px;
+    background: #160409;
+    color: #f7f1e5;
+  }
+  input,
+  textarea {
+    width: 100%;
+    margin: 4px 0 12px;
+    box-sizing: border-box;
+  }
+  button {
+    padding: 10px 24px;
+  }
+</style>
+<h1>Pengaturan</h1>
+<label>Kunci admin<input id="key" type="password" /></label>
+<form id="f"></form>
+<button id="save">Simpan</button> <span id="msg"></span>
+<script>
+  const $ = (i) => document.getElementById(i),
+    F = {
+      heroTitle: "Judul",
+      letter1: "Surat 1",
+      letter2: "Surat 2",
+      sender: "Pengirim",
+      recipient: "Penerima",
+      defaultVolume: "Volume (0-1)",
+    };
+  fetch("/api/config")
+    .then((r) => r.json())
+    .then((c) => {
+      for (const k in F) {
+        $("f").insertAdjacentHTML(
+          "beforeend",
+          `<label>${F[k]}<textarea id="${k}" rows="${k.startsWith("letter") ? 3 : 1}"></textarea></label>`,
+        );
+        $(k).value = c[k];
+      }
+      $("f").insertAdjacentHTML(
+        "beforeend",
+        '<label>Lagu (maks 15 MB)<input type="file" id="song" accept=".mp3,.ogg,.wav"></label>' +
+          c.photos
+            .map(
+              (p, i) =>
+                `<label>Foto ${p.label}<input type="file" id="p${i}" accept=".jpg,.png,.webp"></label>`,
+            )
+            .join(""),
+      );
+    });
+  $("save").onclick = async () => {
+    const h = { "x-admin-key": $("key").value },
+      post = async (u, body) => {
+        const r = await fetch(u, { method: "POST", headers: h, body });
+        if (!r.ok) throw await r.text();
+      };
+    try {
+      $("msg").textContent = "Menyimpan…";
+      await post(
+        "/api/config",
+        JSON.stringify(
+          Object.fromEntries(Object.keys(F).map((k) => [k, $(k).value])),
+        ),
+      );
+      for (const [id, q] of [
+        ["song", ""],
+        ...Array.from({ length: 12 }, (_, i) => ["p" + i, "&i=" + i]),
+      ]) {
+        const f = $(id).files[0];
+        if (f)
+          await post("/api/upload?name=" + encodeURIComponent(f.name) + q, f);
+      }
+      $("msg").textContent = "Tersimpan";
+    } catch (e) {
+      $("msg").textContent = "Gagal: " + e;
+    }
+  };
+</script>
