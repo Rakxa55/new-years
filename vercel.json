@@ -1,7 +1,8 @@
 {
-  "functions": {
-    "server.js": {}
-  },
+  "builds": [
+    { "src": "server.js", "use": "@vercel/node" },
+    { "src": "public/[[path]]", "use": "@vercel/static" }
+  ],
   "routes": [
     { "source": "/api/config", "destination": "/server.js", "methods": ["GET"] },
     { "source": "/api/upload", "destination": "/server.js", "methods": ["POST"] },
