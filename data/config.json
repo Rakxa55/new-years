@@ -1,0 +1,60 @@
+{
+  "defaultSongUrl": "/uploads/best_part_cut.mp3",
+  "defaultVolume": 0.6,
+  "loopAudio": true,
+  "heroTitle": "Untuk 2027, tetap bareng kamu",
+  "letter1": "Selamat tahun baru, sayang. Terima kasih banyak yaa sudah menemani hari-hari biasa yang jadi luar biasa karna ada nya kamu di hidup aku. Di sepanjang 2026, dari obrolan sepele sampai waktu saat kepalaku lagi penuh. Di 2027 ini, aku berharap kamu sehat terus dan urusanmu dipermudah. Sisanya cukup kita jalani pelan-pelan bareng kamu. Aku sayang bangett sama kamu.",
+  "letter2": "2026 resmi selesai malam ini. Ada beberapa rencana yang belum sempat tercapai, tapi rasanya tetap cukup karena kamu selalu ada buat dengar ceritaku. Semua kenangan itu aku simpan baik-baik. Sama sama terus sama aku yaa sayanggku cintakuu , I LOVE YOU SO MUCH, MUACHH",
+  "sender": "Galih",
+  "recipient": "Bidadariku",
+  "photos": [
+    {
+      "label": "January",
+      "url": "/uploads/IMG_20260821_163950_078.jpg"
+    },
+    {
+      "label": "February",
+      "url": "/uploads/IMG-20260901-WA0038.jpg"
+    },
+    {
+      "label": "March",
+      "url": "/uploads/IMG-20260907-WA0238.jpg"
+    },
+    {
+      "label": "April",
+      "url": "/uploads/IMG-20260908-WA0019.jpg"
+    },
+    {
+      "label": "May",
+      "url": "/uploads/IMG-20260914-WA0071.jpg"
+    },
+    {
+      "label": "June",
+      "url": "/uploads/IMG_20260919_092128_540.jpg"
+    },
+    {
+      "label": "July",
+      "url": "/uploads/Screenshot_20261231-225116.jpg.jpeg"
+    },
+    {
+      "label": "August",
+      "url": "/uploads/IMG_20261027_183421_502.jpg"
+    },
+    {
+      "label": "September",
+      "url": "/uploads/IMG-20261028-WA0054.jpg"
+    },
+    {
+      "label": "October",
+      "url": "/uploads/IMG_20261202_152127_682.jpg"
+    },
+    {
+      "label": "November",
+      "url": "/uploads/Screenshot_20261231-225209.jpg.jpeg"
+    },
+    {
+      "label": "December",
+      "url": "/uploads/Screenshot_20261231-225258.jpg.jpeg"
+    }
+  ]
+}
