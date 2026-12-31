@@ -5,6 +5,9 @@ const KEY = process.env.ADMIN_KEY || "ganti-aku";
 const ROOT = __dirname;
 const CFG = path.join(ROOT, "data/config.json");
 const UP = path.join(ROOT, "data/uploads");
+const PUBLIC = path.join(ROOT, "public");
+const IS_VERCEL = !!process.env.VERCEL;
+
 try { fs.mkdirSync(UP, { recursive: true }); } catch {}
 
 const TYPES = {
@@ -55,7 +58,10 @@ function tune(f) {
 try { if (!fs.existsSync(path.join(UP, "default.wav"))) tune(path.join(UP, "default.wav")); } catch {}
 
 const read = () => JSON.parse(fs.readFileSync(CFG));
-const save = (c) => fs.writeFileSync(CFG, JSON.stringify(c, null, 2));
+const save = (c) => {
+  if (IS_VERCEL) throw new Error("Read-only filesystem on Vercel");
+  fs.writeFileSync(CFG, JSON.stringify(c, null, 2));
+};
 
 function send(req, res, file) {
   fs.stat(file, (e, s) => {
@@ -102,11 +108,15 @@ function body(req, max, cb, res) {
 module.exports = (req, res) => {
   const u = new URL(req.url, "http://x"),
     p = u.pathname;
+
+  // API routes
   if (p === "/api/config" && req.method === "GET") {
     res.writeHead(200, { "Content-Type": TYPES[".json"] });
     return res.end(JSON.stringify(read()));
   }
+
   if (req.method === "POST") {
+    if (IS_VERCEL) return res.writeHead(503).end("Disabled on Vercel (read-only FS)");
     if (req.headers["x-admin-key"] !== KEY)
       return res.writeHead(401).end("kunci salah");
     if (p === "/api/config")
@@ -154,8 +164,8 @@ module.exports = (req, res) => {
             (song ? "song" : "photo" + +i) + "-" + Date.now() + ext;
           fs.writeFileSync(path.join(UP, name), b);
           const c = read();
-          if (song) c.defaultSongUrl = "/uploads/" + name;
-          else c.photos[+i].url = "/uploads/" + name;
+          if (song) c.defaultSongUrl = "/" + name;
+          else c.photos[+i].url = "/" + name;
           save(c);
           res.end("ok");
         },
@@ -163,19 +173,15 @@ module.exports = (req, res) => {
       );
     }
   }
-  if (p.startsWith("/uploads/"))
-    return send(req, res, path.join(UP, path.basename(p)));
-  send(
-    req,
-    res,
-    path.join(
-      ROOT,
-      "public",
-      p === "/"
-        ? "index.html"
-        : p === "/admin"
-          ? "admin.html"
-          : path.basename(p),
-    ),
+
+  // Static files from public/
+  const filePath = path.join(
+    PUBLIC,
+    p === "/"
+      ? "index.html"
+      : p === "/admin"
+        ? "admin.html"
+        : path.basename(p),
   );
+  send(req, res, filePath);
 };
