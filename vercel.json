@@ -4,8 +4,8 @@
     { "src": "public/[[path]]", "use": "@vercel/static" }
   ],
   "routes": [
-    { "source": "/api/config", "target": "/api", "methods": ["GET"] },
-    { "source": "/api/upload", "target": "/api", "methods": ["POST"] },
+    { "source": "/api/config", "destination": "/api", "methods": ["GET"] },
+    { "source": "/api/upload", "destination": "/api", "methods": ["POST"] },
     { "source": "/(.*)", "destination": "public/$1" }
   ]
 }
