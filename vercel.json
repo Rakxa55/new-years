@@ -1,11 +1,11 @@
 {
-  "functions": {
-    "server.js": { "runtime": "@vercel/node@3" }
-  },
+  "builds": [
+    { "src": "server.js", "use": "@vercel/node" },
+    { "src": "public/[[path]]", "use": "@vercel/static" }
+  ],
   "routes": [
-    { "src": "/api/config", "methods": ["GET"], "dest": "/server.js" },
-    { "src": "/api/upload", "methods": ["POST"], "dest": "/server.js" },
-    { "src": "/uploads/(.*)", "dest": "/server.js" },
-    { "src": "/(.*)", "dest": "/public/$1" }
+    { "source": "/api/config", "destination": "/server.js", "methods": ["GET"] },
+    { "source": "/api/upload", "destination": "/server.js", "methods": ["POST"] },
+    { "source": "/(.*)", "destination": "public/$1" }
   ]
 }
